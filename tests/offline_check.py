@@ -12,6 +12,7 @@ What it covers:
   instructions, --rfp / --no-memory, outcomes created then replaced),
 - the critic stretch (roster grows, prompt gains the critic section),
 - the fallback to the older `coordinator` multiagent type,
+- the Claude Code agents generated from the prompts (no drift) and the docx script,
 - the deal-deck skill: its example builds through its own gates, and bad slides fail,
 - every request's arguments checked against the installed anthropic SDK's type
   hints, so API drift (renamed fields, wrong shapes) fails here instead of costing
@@ -590,6 +591,22 @@ def main() -> None:
 
     # 6. The deal-deck skill builds its own example, and its gates reject bad slides.
     step("deal-deck builds the example deck", lambda: check_deal_deck(tmp))
+
+    # 6c. The Claude Code version (/deal-desk, .claude/agents) is generated from the same
+    # prompts; it must not drift, and its docx script must work.
+    def check_claude_code() -> None:
+        sync = subprocess.run([sys.executable, str(REPO / "scripts" / "sync_claude_agents.py"),
+                               "--check"], capture_output=True, text=True)
+        assert sync.returncode == 0, sync.stdout + sync.stderr
+        spec = tmp / "proposal.json"
+        spec.write_text(json.dumps({"customer": "Acme Corp", "highlight": "$1.2M", "sections": [
+            {"heading": "Summary", "bullets": ["a"], "table": {"headers": ["x"], "rows": [["y"]]}}]}))
+        out = tmp / "cc" / "proposal-response.docx"
+        built = subprocess.run([sys.executable, str(REPO / "scripts" / "build_docx.py"),
+                                str(spec), str(out)], capture_output=True, text=True)
+        assert built.returncode == 0 and out.is_file(), built.stdout + built.stderr
+
+    step("claude code agents in sync with prompts; build_docx script", check_claude_code)
 
     # 7. Evals: cases, grader, harness and promptfoo provider, all at $0.
     step("evals (oracle passes, null fails, judge + session shapes, error path)",

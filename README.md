@@ -95,6 +95,15 @@ EVAL_MODE=reuse evals/pf                     # re-grade the last answers without
 
 Needs Node 22+ for `npx`. Details are in [`CLAUDE.md`](./CLAUDE.md) under "Evals".
 
+## Run it inside Claude Code (no API key)
+
+With a Claude subscription and no API key, run the swarm as Claude Code subagents: open
+Claude Code in this folder and type `/deal-desk` (or `/deal-desk path/to/rfp.md`). The main
+session is the Senior Partner, the four specialists are subagents in `.claude/agents/` that
+it briefs in parallel, and the docx and deck land in `outputs/`. The agent files and the
+command are generated from `prompts/`: after editing a prompt, run
+`uv run python scripts/sync_claude_agents.py`. Not ported: the Critic, deal memory, evals.
+
 ## Stretch goals (20 min)
 
 See [`stretch-goals.md`](./stretch-goals.md). The big ones:

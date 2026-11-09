@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 dependencies = [
     "anthropic>=2.4",       # Managed Agents multiagent_20261001, stable Skills + Files APIs
     "python-dotenv>=1.0",   # reads .env
+    "python-docx>=1.1",     # scripts/build_docx.py: builds the Word proposal for /deal-desk
 ]
 
 [tool.uv]
